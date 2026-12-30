@@ -10,13 +10,13 @@
  */
 
 const GoogleSearchService = require('./googleSearch.service');
-const OpenAIContentService = require('./openaiContent.service');
+const GeminiContentService = require('./geminiContent.service');
 const TopicSelectionEngine = require('./topicSelection.engine');
 
 class LinkedInContentPipeline {
   constructor(linkedInPostModel, researchRecordModel) {
     this.googleSearch = new GoogleSearchService();
-    this.openAI = new OpenAIContentService();
+    this.gemini = new GeminiContentService();
     this.topicEngine = new TopicSelectionEngine(linkedInPostModel);
     this.LinkedInPost = linkedInPostModel;
     this.ResearchRecord = researchRecordModel;
@@ -287,8 +287,8 @@ class LinkedInContentPipeline {
         researchSummary += '\n';
       }
 
-      // Generate content using OpenAI
-      const generationResult = await this.openAI.generatePost({
+      // Generate content using Gemini
+      const generationResult = await this.gemini.generatePost({
         topic: selectedTopic.title,
         researchSummary,
         sources: selectedTopic.sources || [],
@@ -302,7 +302,7 @@ class LinkedInContentPipeline {
       });
 
       // Validate the generated content
-      const validation = this.openAI.validateContent(generationResult.content, selectedTopic.title);
+      const validation = this.gemini.validateContent(generationResult.content, selectedTopic.title);
 
       return {
         success: validation.isValid,
